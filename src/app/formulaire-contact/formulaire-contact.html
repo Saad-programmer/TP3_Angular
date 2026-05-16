@@ -1,0 +1,93 @@
+<div class="formulaire-container">
+  <h3> Ajouter un contact</h3>
+  
+  <form (ngSubmit)="onSubmit()" #contactForm="ngForm">
+    
+    <!-- Champ Nom -->
+    <div class="form-group">
+      <label for="nom">Nom complet :</label>
+      <input 
+        type="text" 
+        id="nom" 
+        name="nom"
+        [(ngModel)]="nouveauContact.nom"
+        #nom="ngModel"
+        required
+        class="form-control"
+        placeholder="Ex: Mohamed Benani">
+      @if (nom.invalid && nom.touched) {
+        <small class="error">Le nom est requis</small>
+      }
+    </div>
+    
+    <!-- Champ Email -->
+    <div class="form-group">
+      <label for="email">Email :</label>
+      <input 
+        type="email" 
+        id="email" 
+        name="email"
+        [(ngModel)]="nouveauContact.email"
+        #email="ngModel"
+        required
+        email
+        class="form-control"
+        placeholder="exemple@domaine.com">
+      @if (email.invalid && email.touched) {
+        <small class="error">Email valide requis</small>
+      }
+    </div>
+    
+    <!-- Champ Score -->
+    <div class="form-group">
+      <label for="score">Score (0-20) : {{ nouveauContact.score }}/20</label>
+      <input 
+        type="range" 
+        id="score" 
+        name="score"
+        [(ngModel)]="nouveauContact.score"
+        min="0"
+        max="20"
+        step="1"
+        class="range-input">
+      
+    </div>
+    
+    <!-- Champ Rôle -->
+    <div class="form-group">
+      <label for="role">Rôle :</label>
+      <select 
+        id="role" 
+        name="role"
+        [(ngModel)]="nouveauContact.role"
+        class="form-control">
+        @for (r of roles; track r) {
+          <option [value]="r">
+            @switch (r) {
+              @case ('admin') { Admin }
+              @case ('user') { Utilisateur }
+              @case ('guest') { Visiteur }
+            }
+          </option>
+        }
+      </select>
+    </div>
+    
+    <!-- Champ Statut Actif -->
+    <div class="form-group checkbox">
+      <label>
+        <input 
+          type="checkbox" 
+          name="actif"
+          [(ngModel)]="nouveauContact.actif">
+         Compte actif
+      </label>
+    </div>
+    
+    <!-- Bouton de soumission -->
+    <button type="submit" [disabled]="!estValide" class="btn-submit">
+      Ajouter le contact
+    </button>
+    
+  </form>
+</div>

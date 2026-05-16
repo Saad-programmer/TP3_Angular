@@ -1,0 +1,134 @@
+<div class="liste-container">
+  
+  <!-- En-tête avec statistiques -->
+  <div class="header">
+    <h2>📇 Gestionnaire de Contacts</h2>
+    <div class="stats-badge">
+      <span class="badge total">Total: {{ stats.total }}</span>
+      <span class="badge actifs">Actifs: {{ stats.actifs }}</span>
+      <span class="badge inactifs">Inactifs: {{ stats.inactifs }}</span>
+    </div>
+  </div>
+  
+  <!-- Barre de recherche -->
+  <div class="search-bar">
+    <input 
+      type="text" 
+      [(ngModel)]="searchTerm"
+      placeholder="🔍 Rechercher par nom ou email..."
+      class="search-input">
+    @if (searchTerm) {
+      <button (click)="searchTerm = ''" class="clear-btn">✖</button>
+    }
+  </div>
+  
+  <!-- Boutons de filtre -->
+  <div class="filters">
+    <button (click)="filterActif = null" [class.active]="filterActif === null">
+      Tous ({{ stats.total }})
+    </button>
+    <button (click)="filterActif = true" [class.active]="filterActif === true">
+       Actifs ({{ stats.actifs }})
+    </button>
+    <button (click)="filterActif = false" [class.active]="filterActif === false">
+       Inactifs ({{ stats.inactifs }})
+    </button>
+  </div>
+  
+  <!-- Message conditionnel -->
+  @if (contactsFiltres.length === 0) {
+    <div class="empty-message">
+      @if (searchTerm) {
+        <p> Aucun contact ne correspond à "{{ searchTerm }}"</p>
+      } @else if (filterActif !== null) {
+        <p> Aucun contact dans cette catégorie</p>
+      } @else {
+        <p> Le carnet d'adresses est vide</p>
+      }
+    </div>
+  }
+  
+  @if (contacts.length > 10) {
+    <p class="info-message">Carnet bien rempli !</p>
+  } @else if (contacts.length > 0) {
+    <p class="info-message">{{ contacts.length }} contact(s) enregistré(s)</p>
+  } @else {
+    <p class="info-message">Le carnet est vide.</p>
+  }
+  
+  <!-- Liste des contacts -->
+  <ul class="contacts-list">
+    @for (c of contactsFiltres; track c.email; let i = $index; let first = $first; let last = $last; let even = $even) {
+      <li class="contact-item" 
+          [ngClass]="{
+            'contact-actif': c.actif,
+            'contact-inactif': !c.actif,
+            'top-score': c.score >= 16,
+            'premier-item': $first,
+            'dernier-item': $last,
+            'ligne-paire': $even
+          }"
+          appSurvol
+          appHighlight>
+        
+        <div class="contact-header">
+          <span class="numero">{{ i + 1 }}</span>
+          <strong class="nom">{{ c.nom | uppercase }}</strong>
+          <span class="initiales">({{ c.nom | initiales }})</span>
+        </div>
+        
+        <div class="contact-details">
+          <div class="email">{{ c.email | slice:0:25 }}</div>
+          
+          <div class="score-info">
+            Score: {{ c.score | number:'1.1-1' }}/20
+            ({{ c.score / 20 | percent:'1.0-0' }})
+            - Mention: {{ c.score | mention }}
+          </div>
+          
+          <div class="role-badge">
+            @switch (c.role) {
+              @case ('admin') {
+                <span class="role admin">Admin</span>
+              }
+              @case ('user') {
+                <span class="role user">Utilisateur</span>
+              }
+              @case ('guest') {
+                <span class="role guest">Visiteur</span>
+              }
+            }
+          </div>
+          
+          <div class="status">
+            @if (c.actif) {
+              <span class="status-actif">Actif</span>
+            } @else {
+              <span class="status-inactif">Inactif</span>
+            }
+          </div>
+        </div>
+        
+        <div class="contact-actions">
+          <button (click)="toggleActif(c.email)" class="btn-toggle">
+            {{ c.actif ? 'Désactiver' : 'Activer' }}
+          </button>
+          <button (click)="supprimer(c.email)" class="btn-delete">
+            Supprimer
+          </button>
+        </div>
+        
+        @if ($first) {
+          <div class="flag premier">Premier</div>
+        }
+        @if ($last) {
+          <div class="flag dernier">Dernier</div>
+        }
+      </li>
+    } @empty {
+      <li class="empty-list">
+        Aucun résultat pour ce filtre.
+      </li>
+    }
+  </ul>
+</div>

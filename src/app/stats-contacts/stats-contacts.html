@@ -1,0 +1,100 @@
+<div class="stats-container">
+  <h3>📊 Tableau de Bord Statistique</h3>
+  
+  <!-- Cartes de statistiques -->
+  <div class="stats-cards">
+    <div class="stat-card">
+      <div class="stat-value">{{ totalContacts }}</div>
+      <div class="stat-label">Total Contacts</div>
+    </div>
+    <div class="stat-card actif">
+      <div class="stat-value">{{ totalActifs }}</div>
+      <div class="stat-label">Actifs</div>
+    </div>
+    <div class="stat-card inactif">
+      <div class="stat-value">{{ totalInactifs }}</div>
+      <div class="stat-label">Inactifs</div>
+    </div>
+  </div>
+  
+  <!-- Barre de progression d'activité -->
+  <div class="progress-section">
+    <label>Taux d'activité : {{ tauxActivite }}%</label>
+    <div class="progress-bar-container">
+      <div class="progress-bar"
+           [ngStyle]="{
+             'width': tauxActivite + '%',
+             'background-color': couleurBarre
+           }">
+      </div>
+    </div>
+    <small>{{ tauxActivite }}% actifs | ❌ {{ tauxInactivite }}% inactifs</small>
+  </div>
+  
+  <!-- Scores -->
+  <div class="scores-section">
+    <h4>📈 Statistiques des scores</h4>
+    <div class="scores-grid">
+      <div class="score-item">
+        <span class="score-label">Score moyen</span>
+        <span class="score-value" [ngStyle]="{'color': couleurScore}">
+          {{ scoreMoyen }}/20
+        </span>
+        <span class="score-mention">{{ mentionMoyenne }}</span>
+      </div>
+      <div class="score-item">
+        <span class="score-label">Score minimum</span>
+        <span class="score-value">{{ scoreMin }}/20</span>
+      </div>
+      <div class="score-item">
+        <span class="score-label">Score maximum</span>
+        <span class="score-value">{{ scoreMax }}/20</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Répartition des rôles -->
+  <div class="roles-section">
+    <h4>👥 Répartition par rôle</h4>
+    <div class="roles-list">
+      @for (role of repartitionRoles; track role.role) {
+        <div class="role-item">
+          <div class="role-header">
+            <span class="role-name">
+              @switch (role.role) {
+                @case ('admin') {  Admin }
+                @case ('user') {  Utilisateur }
+                @case ('guest') { Visiteur }
+              }
+            </span>
+            <span class="role-count">{{ role.count }} ({{ role.percentage }}%)</span>
+          </div>
+          <div class="role-bar">
+            <div class="role-progress"
+                 [ngStyle]="{
+                   'width': role.percentage + '%',
+                   'background-color': role.role === 'admin' ? '#FFD700' : (role.role === 'user' ? '#2196F3' : '#9E9E9E')
+                 }">
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+  
+  <!-- Détails supplémentaires avec ngStyle -->
+  <div class="details-section" [ngStyle]="{'border-color': couleurBarre}">
+    <h4>Informations complémentaires</h4>
+    <p [ngStyle]="{
+      'color': totalContacts > 5 ? '#4CAF50' : '#FF9800',
+      'font-weight': 'bold'
+    }">
+      {{ totalContacts > 5 ? 'Carnet bien rempli' : 'Carnet à enrichir' }}
+    </p>
+    <p [ngStyle]="{
+      'color': tauxActivite > 50 ? '#4CAF50' : '#F44336'
+    }">
+    {{ tauxActivite > 50 ? 'Majorité de contacts actifs' : 'Plus de contacts inactifs' }}
+    </p>
+  </div>
+</div>
